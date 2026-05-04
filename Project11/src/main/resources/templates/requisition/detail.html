@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>申领详情 - 企业办公用品申领系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            background: linear-gradient(180deg, #00b09b 0%, #96c93d 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 12px 20px;
+            border-radius: 0;
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        .sidebar-brand {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+        .content-area {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .top-navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px 30px;
+        }
+        .page-content {
+            padding: 30px;
+        }
+        .detail-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        .info-label {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+        .info-value {
+            font-weight: 500;
+        }
+        .badge-pending { background-color: #ffc107; color: #212529; }
+        .badge-approved { background-color: #28a745; color: white; }
+        .badge-rejected { background-color: #dc3545; color: white; }
+        .badge-received { background-color: #17a2b8; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar p-0">
+                <div class="sidebar-brand">
+                    <i class="bi bi-box-seam"></i> 办公用品系统
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/user/dashboard}">
+                        <i class="bi bi-speedometer2"></i> 仪表盘
+                    </a>
+                    <a class="nav-link" th:href="@{/requisition/create}">
+                        <i class="bi bi-plus-circle"></i> 申请领用
+                    </a>
+                    <a class="nav-link active" th:href="@{/requisition/my-list}">
+                        <i class="bi bi-file-text"></i> 我的申领
+                    </a>
+                </nav>
+            </div>
+            
+            <div class="col-md-10 content-area p-0">
+                <div class="top-navbar d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0">申领详情</h4>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="me-3">
+                            <i class="bi bi-person-circle"></i> 
+                            <span sec:authentication="name"></span>
+                        </span>
+                        <a th:href="@{/logout}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> 退出
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="page-content">
+                    <div class="detail-container">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5><i class="bi bi-file-text"></i> 申领单详情</h5>
+                            <span>
+                                <span th:if="${requisition.status == 0}" class="badge badge-pending">待审批</span>
+                                <span th:if="${requisition.status == 1}" class="badge badge-approved">已通过</span>
+                                <span th:if="${requisition.status == 2}" class="badge badge-rejected">已拒绝</span>
+                                <span th:if="${requisition.status == 3}" class="badge badge-received">已领用</span>
+                            </span>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-3 mb-3">
+                                <div class="info-label">申领单号</div>
+                                <div class="info-value" th:text="${requisition.requisitionNo}">RQ001</div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="info-label">申请时间</div>
+                                <div class="info-value" th:text="${#temporals.format(requisition.applyTime, 'yyyy-MM-dd HH:mm')}">2024-01-01</div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="info-label">申领总数</div>
+                                <div class="info-value" th:text="${requisition.totalQuantity}">5</div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="info-label">申请备注</div>
+                                <div class="info-value" th:text="${requisition.remark != null ? requisition.remark : '-'}">-</div>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${requisition.status != 0}" class="row mb-4 border-top pt-4">
+                            <div class="col-md-3 mb-3">
+                                <div class="info-label">审批时间</div>
+                                <div class="info-value">
+                                    <span th:if="${requisition.approveTime != null}" th:text="${#temporals.format(requisition.approveTime, 'yyyy-MM-dd HH:mm')}">-</span>
+                                    <span th:if="${requisition.approveTime == null}">-</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="info-label">审批人</div>
+                                <div class="info-value" th:text="${requisition.approveBy != null ? requisition.approveBy : '-'}">-</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="info-label">审批备注</div>
+                                <div class="info-value" th:text="${requisition.approveRemark != null ? requisition.approveRemark : '-'}">-</div>
+                            </div>
+                        </div>
+                        
+                        <h6 class="mb-3"><i class="bi bi-list-ul"></i> 申领明细</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>物资ID</th>
+                                        <th>申领数量</th>
+                                        <th th:if="${requisition.status != 0}">批准数量</th>
+                                        <th th:if="${requisition.status == 3}">已领数量</th>
+                                        <th>备注</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${items}">
+                                        <td th:text="${item.supplyId}">1</td>
+                                        <td th:text="${item.quantity}">5</td>
+                                        <td th:if="${requisition.status != 0}" th:text="${item.approvedQuantity}">5</td>
+                                        <td th:if="${requisition.status == 3}" th:text="${item.receiveQuantity}">5</td>
+                                        <td th:text="${item.remark != null ? item.remark : '-'}">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end mt-4">
+                            <a th:href="@{/requisition/my-list}" class="btn btn-secondary me-2">
+                                <i class="bi bi-arrow-left"></i> 返回列表
+                            </a>
+                            <form th:action="@{/requisition/receive/{id}(id=${requisition.id})}" method="post" style="display:inline;"
+                                  th:if="${requisition.status == 1}">
+                                <button type="submit" class="btn btn-success" onclick="return confirm('确认领用吗？')">
+                                    <i class="bi bi-check-circle"></i> 确认领用
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

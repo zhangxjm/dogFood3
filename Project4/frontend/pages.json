@@ -1,0 +1,146 @@
+{
+    "pages": [
+        {
+            "path": "pages/home/index",
+            "style": {
+                "navigationBarTitleText": "首页",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/course/index",
+            "style": {
+                "navigationBarTitleText": "课程列表",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/course/detail",
+            "style": {
+                "navigationBarTitleText": "课程详情",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/trainer/index",
+            "style": {
+                "navigationBarTitleText": "教练列表",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/trainer/detail",
+            "style": {
+                "navigationBarTitleText": "教练详情",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/booking/index",
+            "style": {
+                "navigationBarTitleText": "我的预约",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/booking/create",
+            "style": {
+                "navigationBarTitleText": "预约",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/user/index",
+            "style": {
+                "navigationBarTitleText": "个人中心",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/user/login",
+            "style": {
+                "navigationBarTitleText": "登录",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/user/register",
+            "style": {
+                "navigationBarTitleText": "注册",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/user/profile",
+            "style": {
+                "navigationBarTitleText": "个人信息",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/user/member-card",
+            "style": {
+                "navigationBarTitleText": "我的会员卡",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/user/consumption",
+            "style": {
+                "navigationBarTitleText": "消费记录",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        },
+        {
+            "path": "pages/admin/index",
+            "style": {
+                "navigationBarTitleText": "管理后台",
+                "navigationBarBackgroundColor": "#4CAF50",
+                "navigationBarTextStyle": "white"
+            }
+        }
+    ],
+    "globalStyle": {
+        "navigationBarTextStyle": "white",
+        "navigationBarTitleText": "健身房预约系统",
+        "navigationBarBackgroundColor": "#4CAF50",
+        "backgroundColor": "#F5F5F5"
+    },
+    "tabBar": {
+        "color": "#999999",
+        "selectedColor": "#4CAF50",
+        "backgroundColor": "#FFFFFF",
+        "borderStyle": "black",
+        "list": [
+            {
+                "pagePath": "pages/home/index",
+                "text": "首页"
+            },
+            {
+                "pagePath": "pages/course/index",
+                "text": "课程"
+            },
+            {
+                "pagePath": "pages/booking/index",
+                "text": "预约"
+            },
+            {
+                "pagePath": "pages/user/index",
+                "text": "我的"
+            }
+        ]
+    }
+}

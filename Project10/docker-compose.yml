@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: greeting-card-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./uploads:/app/uploads
+      - greeting-card-db:/app
+    environment:
+      - DATABASE_URL=sqlite:///./greeting_cards.db
+      - SECRET_KEY=your-secret-key-change-in-production
+    networks:
+      - greeting-card-network
+    command: >
+      sh -c "python init_db.py && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  frontend:
+    build: ./frontend
+    container_name: greeting-card-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - greeting-card-network
+
+networks:
+  greeting-card-network:
+    driver: bridge
+
+volumes:
+  greeting-card-db:

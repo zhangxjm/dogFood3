@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教练管理 - 驾校预约管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 250px;
+            --topbar-height: 60px;
+        }
+        body {
+            background-color: #f5f7fa;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 1000;
+            padding: 20px 0;
+        }
+        .sidebar-brand {
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+        }
+        .sidebar-nav {
+            list-style: none;
+            padding: 0 15px;
+        }
+        .sidebar-nav li a {
+            display: flex;
+            align-items: center;
+            color: rgba(255,255,255,0.85);
+            padding: 12px 15px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .sidebar-nav li a:hover,
+        .sidebar-nav li a.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        .sidebar-nav li a i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+        .topbar {
+            height: var(--topbar-height);
+            background: white;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .page-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #5a5c69;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-name {
+            color: #5a5c69;
+            font-weight: 500;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+        }
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 15px 20px;
+            border-radius: 12px 12px 0 0 !important;
+            font-weight: 600;
+            color: #5a5c69;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            border-top: none;
+            font-weight: 600;
+            color: #5a5c69;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+        .table tbody td {
+            vertical-align: middle;
+            color: #5a5c69;
+        }
+        .btn-action {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+        .badge {
+            font-size: 12px;
+            padding: 6px 10px;
+        }
+        .search-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .pagination-info {
+            color: #858796;
+            font-size: 14px;
+        }
+        .page-link {
+            padding: 8px 14px;
+            border-radius: 8px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-car-front-fill"></i> 驾校预约管理系统
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="/dashboard"><i class="bi bi-speedometer2"></i> 仪表盘</a></li>
+            <li><a href="/student/list"><i class="bi bi-people"></i> 学员管理</a></li>
+            <li><a href="/coach/list" class="active"><i class="bi bi-person-badge"></i> 教练管理</a></li>
+            <li><a href="/vehicle/list"><i class="bi bi-truck"></i> 车型管理</a></li>
+            <li><a href="/field/list"><i class="bi bi-geo-alt"></i> 训练场管理</a></li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="topbar">
+            <div class="page-title">
+                <i class="bi bi-person-badge"></i> 教练管理
+            </div>
+            <div class="user-info">
+                <span class="user-name">
+                    <i class="bi bi-person-circle"></i> 
+                    <span sec:authentication="name">用户名</span>
+                </span>
+                <a href="/logout" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> 退出
+                </a>
+            </div>
+        </div>
+        
+        <div class="container-fluid py-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-list"></i> 教练列表</span>
+                    <div class="search-form">
+                        <form th:action="@{/coach/list}" method="get" class="d-flex gap-2">
+                            <input type="text" name="keyword" class="form-control form-control-sm" 
+                                   placeholder="搜索教练姓名/编号/电话" 
+                                   th:value="${keyword}" style="width: 250px;">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="bi bi-search"></i> 搜索
+                            </button>
+                        </form>
+                        <a href="/coach/add" class="btn btn-success btn-sm">
+                            <i class="bi bi-plus-lg"></i> 新增教练
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th>教练编号</th>
+                                    <th>姓名</th>
+                                    <th>性别</th>
+                                    <th>电话</th>
+                                    <th>准驾车型</th>
+                                    <th>入职日期</th>
+                                    <th>状态</th>
+                                    <th style="width: 150px;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${coachPage.records.isEmpty()}">
+                                    <td colspan="8" class="text-center text-muted py-4">
+                                        <i class="bi bi-inbox"></i> 暂无数据
+                                    </td>
+                                </tr>
+                                <tr th:each="coach : ${coachPage.records}">
+                                    <td th:text="${coach.coachCode}">-</td>
+                                    <td th:text="${coach.coachName}">-</td>
+                                    <td>
+                                        <span th:text="${coach.gender == 1 ? '男' : '女'}">-</span>
+                                    </td>
+                                    <td th:text="${coach.phone}">-</td>
+                                    <td th:text="${coach.licenseType}">-</td>
+                                    <td th:text="${coach.hireDate}">-</td>
+                                    <td>
+                                        <span th:if="${coach.status == 1}" class="badge bg-success">正常</span>
+                                        <span th:if="${coach.status == 0}" class="badge bg-secondary">禁用</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/coach/edit/{id}(id=${coach.id})}" class="btn btn-primary btn-action">
+                                            <i class="bi bi-pencil"></i> 编辑
+                                        </a>
+                                        <a th:href="@{/coach/delete/{id}(id=${coach.id})}" 
+                                           class="btn btn-danger btn-action"
+                                           onclick="return confirm('确定要删除该教练吗？')">
+                                            <i class="bi bi-trash"></i> 删除
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div th:if="${!coachPage.records.isEmpty()}" class="d-flex justify-content-between align-items-center mt-3">
+                        <div class="pagination-info">
+                            共 <strong th:text="${coachPage.total}">0</strong> 条记录，
+                            第 <strong th:text="${coachPage.current}">1</strong> / 
+                            <strong th:text="${coachPage.pages}">1</strong> 页
+                        </div>
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item" th:classappend="${coachPage.current == 1 ? 'disabled' : ''}">
+                                    <a class="page-link" th:href="@{/coach.list(page=1,keyword=${keyword})}">首页</a>
+                                </li>
+                                <li class="page-item" th:classappend="${coachPage.current == 1 ? 'disabled' : ''}">
+                                    <a class="page-link" th:href="@{/coach/list(page=${coachPage.current - 1},keyword=${keyword})}">上一页</a>
+                                </li>
+                                <li class="page-item" th:classappend="${coachPage.current == coachPage.pages ? 'disabled' : ''}">
+                                    <a class="page-link" th:href="@{/coach/list(page=${coachPage.current + 1},keyword=${keyword})}">下一页</a>
+                                </li>
+                                <li class="page-item" th:classappend="${coachPage.current == coachPage.pages ? 'disabled' : ''}">
+                                    <a class="page-link" th:href="@{/coach/list(page=${coachPage.pages},keyword=${keyword})}">末页</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

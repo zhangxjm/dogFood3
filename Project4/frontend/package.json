@@ -1,0 +1,26 @@
+{
+  "name": "gym-uniapp",
+  "version": "1.0.0",
+  "description": "健身房私教预约系统 - UniApp移动端",
+  "scripts": {
+    "dev:h5": "uni",
+    "build:h5": "uni build"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "2.0.2-3090920231225001",
+    "@dcloudio/uni-app-plus": "2.0.2-3090920231225001",
+    "@dcloudio/uni-components": "2.0.2-3090920231225001",
+    "@dcloudio/uni-h5": "2.0.2-3090920231225001",
+    "vue": "^3.3.11",
+    "vuex": "^4.1.0"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "^3.4.8",
+    "@dcloudio/uni-automator": "2.0.2-3090920231225001",
+    "@dcloudio/uni-cli-shared": "2.0.2-3090920231225001",
+    "@dcloudio/uni-stacktracey": "2.0.2-3090920231225001",
+    "@dcloudio/vite-plugin-uni": "2.0.2-3090920231225001",
+    "@vue/runtime-core": "^3.3.11",
+    "vite": "^5.0.10"
+  }
+}
