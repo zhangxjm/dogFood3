@@ -1,0 +1,278 @@
+[
+  {
+    "model": "products.category",
+    "pk": 1,
+    "fields": {
+      "name": "玫瑰花",
+      "description": "浪漫爱情的象征，各种颜色的玫瑰",
+      "sort": 1,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 2,
+    "fields": {
+      "name": "康乃馨",
+      "description": "母亲节首选，表达对母亲的爱",
+      "sort": 2,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 3,
+    "fields": {
+      "name": "百合花",
+      "description": "纯洁高雅，适合各种场合",
+      "sort": 3,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 4,
+    "fields": {
+      "name": "向日葵",
+      "description": "阳光开朗，传递积极向上的能量",
+      "sort": 4,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 5,
+    "fields": {
+      "name": "郁金香",
+      "description": "优雅高贵，春天的使者",
+      "sort": 5,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 6,
+    "fields": {
+      "name": "花束组合",
+      "description": "精美搭配的花束礼盒",
+      "sort": 6,
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 1,
+    "fields": {
+      "name": "红玫瑰花束 - 11朵",
+      "description": "11朵红玫瑰，象征一心一意的爱情。搭配满天星和尤加利叶，浪漫温馨。适合情人节、纪念日等浪漫场合。",
+      "price": 199.00,
+      "original_price": 299.00,
+      "stock": 100,
+      "sales": 528,
+      "category": 1,
+      "status": 1,
+      "sort": 1,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 2,
+    "fields": {
+      "name": "粉玫瑰花束 - 19朵",
+      "description": "19朵粉玫瑰，代表永恒的爱。粉色系更加温柔浪漫，适合表白和追求。",
+      "price": 268.00,
+      "original_price": 368.00,
+      "stock": 80,
+      "sales": 356,
+      "category": 1,
+      "status": 1,
+      "sort": 2,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 3,
+    "fields": {
+      "name": "康乃馨花束 - 母亲节特供",
+      "description": "精选粉色康乃馨，搭配绿叶和精美包装。是母亲节送给妈妈的最佳选择，表达对母亲的感激之情。",
+      "price": 168.00,
+      "original_price": 218.00,
+      "stock": 200,
+      "sales": 892,
+      "category": 2,
+      "status": 1,
+      "sort": 1,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 4,
+    "fields": {
+      "name": "香水百合花束",
+      "description": "6朵香水百合，香气浓郁，花期长久。白色百合象征纯洁和高贵，适合各种场合赠送。",
+      "price": 258.00,
+      "original_price": 328.00,
+      "stock": 60,
+      "sales": 234,
+      "category": 3,
+      "status": 1,
+      "sort": 1,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 5,
+    "fields": {
+      "name": "向日葵花束 - 阳光灿烂",
+      "description": "10朵向日葵，象征阳光、积极向上的生活态度。送朋友、送长辈都是很好的选择，传递温暖和希望。",
+      "price": 188.00,
+      "original_price": 238.00,
+      "stock": 150,
+      "sales": 678,
+      "category": 4,
+      "status": 1,
+      "sort": 1,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 6,
+    "fields": {
+      "name": "郁金香花束 - 优雅绽放",
+      "description": "精选荷兰进口郁金香，颜色丰富，花型优美。适合春季赠送，带来春天的气息和美好的祝福。",
+      "price": 228.00,
+      "original_price": 298.00,
+      "stock": 90,
+      "sales": 186,
+      "category": 5,
+      "status": 1,
+      "sort": 1,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 7,
+    "fields": {
+      "name": "浪漫情人节花束礼盒",
+      "description": "精选红玫瑰+粉玫瑰+满天星+尤加利叶的精美组合。高档礼盒包装，附带贺卡和小礼物，是情人节表白的完美选择。",
+      "price": 399.00,
+      "original_price": 599.00,
+      "stock": 50,
+      "sales": 412,
+      "category": 6,
+      "status": 1,
+      "sort": 1,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 8,
+    "fields": {
+      "name": "生日祝福花束",
+      "description": "玫瑰+百合+向日葵的精美组合，象征美好的祝愿。适合送给过生日的朋友、家人或爱人，传递最真挚的祝福。",
+      "price": 288.00,
+      "original_price": 388.00,
+      "stock": 120,
+      "sales": 546,
+      "category": 6,
+      "status": 1,
+      "sort": 2,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 9,
+    "fields": {
+      "name": "红玫瑰花束 - 33朵",
+      "description": "33朵红玫瑰，代表三生三世的爱恋。超大花束，视觉震撼，是求婚和重要纪念日的首选。",
+      "price": 499.00,
+      "original_price": 699.00,
+      "stock": 30,
+      "sales": 198,
+      "category": 1,
+      "status": 1,
+      "sort": 3,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 10,
+    "fields": {
+      "name": "白玫瑰花束 - 纯洁无瑕",
+      "description": "15朵白玫瑰，象征纯洁、高贵和尊敬。适合送给优雅的女性，表达对她的欣赏和敬意。",
+      "price": 228.00,
+      "original_price": 298.00,
+      "stock": 70,
+      "sales": 267,
+      "category": 1,
+      "status": 1,
+      "sort": 4,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 11,
+    "fields": {
+      "name": "教师节康乃馨花束",
+      "description": "精选各色康乃馨，搭配精美包装。感谢恩师的辛勤付出，表达对老师的敬意和感谢。",
+      "price": 158.00,
+      "original_price": 198.00,
+      "stock": 180,
+      "sales": 734,
+      "category": 2,
+      "status": 1,
+      "sort": 2,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 12,
+    "fields": {
+      "name": "粉百合+白百合组合",
+      "description": "粉百合+白百合的优雅组合，香气宜人。粉色温柔浪漫，白色纯洁高贵，双重美好，双倍祝福。",
+      "price": 328.00,
+      "original_price": 428.00,
+      "stock": 45,
+      "sales": 145,
+      "category": 3,
+      "status": 1,
+      "sort": 2,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  }
+]
