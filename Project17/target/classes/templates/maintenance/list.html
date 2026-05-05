@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车辆维护 - 驾校车辆教练排班管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h2>车辆维护管理</h2>
+            <div class="header-actions">
+                <a href="/" class="btn btn-secondary">返回首页</a>
+                <button id="addBtn" class="btn btn-primary">添加维护记录</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>车牌号</th>
+                        <th>维护类型</th>
+                        <th>维护日期</th>
+                        <th>费用</th>
+                        <th>下次维护日期</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="maintenanceTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加维护记录</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="maintenanceForm">
+                    <input type="hidden" id="maintenanceId">
+                    <div class="form-group">
+                        <label>车辆 <span class="required">*</span></label>
+                        <select id="vehicleId" required>
+                            <option value="">请选择车辆</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>维护类型 <span class="required">*</span></label>
+                        <select id="maintenanceType" required>
+                            <option value="常规保养">常规保养</option>
+                            <option value="机油更换">机油更换</option>
+                            <option value="轮胎更换">轮胎更换</option>
+                            <option value="刹车检修">刹车检修</option>
+                            <option value="其他维修">其他维修</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>维护日期 <span class="required">*</span></label>
+                        <input type="date" id="maintenanceDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>费用</label>
+                        <input type="number" id="cost" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>下次维护日期</label>
+                        <input type="date" id="nextMaintenanceDate">
+                    </div>
+                    <div class="form-group">
+                        <label>描述</label>
+                        <textarea id="description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary closeBtn">取消</button>
+                <button type="button" id="saveBtn" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/common.js"></script>
+    <script>
+        $(document).ready(function() {
+            loadVehicles();
+            loadMaintenanceRecords();
+            
+            $('#addBtn').click(function() {
+                $('#modalTitle').text('添加维护记录');
+                $('#maintenanceForm')[0].reset();
+                $('#maintenanceId').val('');
+                $('#modal').show();
+            });
+            
+            $('.close, .closeBtn').click(function() {
+                $('#modal').hide();
+            });
+            
+            $('#saveBtn').click(function() {
+                saveMaintenance();
+            });
+            
+            $(window).click(function(e) {
+                if (e.target == document.getElementById('modal')) {
+                    $('#modal').hide();
+                }
+            });
+        });
+        
+        function loadVehicles() {
+            $.get('/api/vehicle/all', function(res) {
+                if (res.code === 200) {
+                    var html = '<option value="">请选择车辆</option>';
+                    res.data.forEach(function(v) {
+                        html += '<option value="' + v.id + '">' + v.plateNumber + ' (' + v.vehicleType + ')</option>';
+                    });
+                    $('#vehicleId').html(html);
+                }
+            });
+        }
+        
+        function loadMaintenanceRecords() {
+            $.get('/api/maintenance/list', function(res) {
+                if (res.code === 200) {
+                    var html = '';
+                    if (res.data.length === 0) {
+                        html = '<tr><td colspan="7" class="text-center">暂无维护记录</td></tr>';
+                    } else {
+                        res.data.forEach(function(m) {
+                            html += '<tr>';
+                            html += '<td>' + m.id + '</td>';
+                            html += '<td>' + (m.plateNumber || '-') + '</td>';
+                            html += '<td>' + m.maintenanceType + '</td>';
+                            html += '<td>' + m.maintenanceDate + '</td>';
+                            html += '<td>' + (m.cost ? '¥' + m.cost : '-') + '</td>';
+                            html += '<td>' + (m.nextMaintenanceDate || '-') + '</td>';
+                            html += '<td>';
+                            html += '<button class="btn btn-sm btn-danger" onclick="deleteMaintenance(' + m.id + ')">删除</button>';
+                            html += '</td>';
+                            html += '</tr>';
+                        });
+                    }
+                    $('#maintenanceTableBody').html(html);
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function saveMaintenance() {
+            var id = $('#maintenanceId').val();
+            var data = {
+                vehicleId: parseInt($('#vehicleId').val()),
+                maintenanceType: $('#maintenanceType').val(),
+                maintenanceDate: $('#maintenanceDate').val(),
+                cost: $('#cost').val() ? parseFloat($('#cost').val()) : null,
+                nextMaintenanceDate: $('#nextMaintenanceDate').val() || null,
+                description: $('#description').val()
+            };
+            
+            if (!data.vehicleId || !data.maintenanceType || !data.maintenanceDate) {
+                showMessage('error', '请填写必填字段');
+                return;
+            }
+            
+            if (id) {
+                data.id = parseInt(id);
+                $.ajax({
+                    url: '/api/maintenance/update',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadMaintenanceRecords();
+                            showMessage('success', '更新成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            } else {
+                $.ajax({
+                    url: '/api/maintenance/add',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadMaintenanceRecords();
+                            showMessage('success', '添加成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            }
+        }
+        
+        function deleteMaintenance(id) {
+            if (confirm('确定要删除该维护记录吗？')) {
+                $.post('/api/maintenance/delete/' + id, function(res) {
+                    if (res.code === 200) {
+                        loadMaintenanceRecords();
+                        showMessage('success', '删除成功');
+                    } else {
+                        showMessage('error', res.message);
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

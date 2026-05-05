@@ -1,0 +1,7 @@
+Django>=4.2.0,<5.2
+djangorestframework>=3.14.0,<3.16
+djangorestframework-simplejwt>=5.3.0,<6
+django-cors-headers>=4.3.0,<5
+Pillow>=10.2.0,<12
+django-filter>=24.0,<25
+python-dotenv>=1.0.0,<2

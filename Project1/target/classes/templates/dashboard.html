@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>驾校预约管理系统 - 仪表盘</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 250px;
+            --topbar-height: 60px;
+        }
+        body {
+            background-color: #f5f7fa;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 1000;
+            padding: 20px 0;
+        }
+        .sidebar-brand {
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+        }
+        .sidebar-nav {
+            list-style: none;
+            padding: 0 15px;
+        }
+        .sidebar-nav li a {
+            display: flex;
+            align-items: center;
+            color: rgba(255,255,255,0.85);
+            padding: 12px 15px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .sidebar-nav li a:hover,
+        .sidebar-nav li a.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        .sidebar-nav li a i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+        .topbar {
+            height: var(--topbar-height);
+            background: white;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .page-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #5a5c69;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-name {
+            color: #5a5c69;
+            font-weight: 500;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .stat-info h4 {
+            font-size: 14px;
+            color: #858796;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .stat-info h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0;
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+        }
+        .stat-icon.primary { background: linear-gradient(135deg, #4e73df 0%, #224abe 100%); }
+        .stat-icon.success { background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%); }
+        .stat-icon.warning { background: linear-gradient(135deg, #f6c23e 0%, #dda20a 100%); }
+        .stat-icon.info { background: linear-gradient(135deg, #36b9cc 0%, #258391 100%); }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+        }
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 15px 20px;
+            border-radius: 12px 12px 0 0 !important;
+            font-weight: 600;
+            color: #5a5c69;
+        }
+        .quick-action {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .quick-action:hover {
+            background: #f8f9fc;
+            transform: translateY(-2px);
+        }
+        .quick-action i {
+            font-size: 36px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .quick-action span {
+            font-weight: 500;
+            color: #5a5c69;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-car-front-fill"></i> 驾校预约管理系统
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="/dashboard" class="active"><i class="bi bi-speedometer2"></i> 仪表盘</a></li>
+            <li><a href="/student/list"><i class="bi bi-people"></i> 学员管理</a></li>
+            <li><a href="/coach/list"><i class="bi bi-person-badge"></i> 教练管理</a></li>
+            <li><a href="/vehicle/list"><i class="bi bi-truck"></i> 车型管理</a></li>
+            <li><a href="/field/list"><i class="bi bi-geo-alt"></i> 训练场管理</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a href="#"><i class="bi bi-bar-chart"></i> 数据统计</a></li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="topbar">
+            <div class="page-title">
+                <i class="bi bi-speedometer2"></i> 仪表盘
+            </div>
+            <div class="user-info">
+                <span class="user-name">
+                    <i class="bi bi-person-circle"></i> 
+                    <span sec:authentication="name">用户名</span>
+                    <small class="text-muted" sec:authorize="hasRole('ADMIN')">(管理员)</small>
+                    <small class="text-muted" sec:authorize="hasRole('OPERATOR')">(操作员)</small>
+                </span>
+                <a href="/logout" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> 退出
+                </a>
+            </div>
+        </div>
+        
+        <div class="container-fluid py-4">
+            <div class="row">
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h4>学员总数</h4>
+                            <h2 style="color: #4e73df">156</h2>
+                        </div>
+                        <div class="stat-icon primary">
+                            <i class="bi bi-people"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h4>教练人数</h4>
+                            <h2 style="color: #1cc88a">12</h2>
+                        </div>
+                        <div class="stat-icon success">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h4>今日预约</h4>
+                            <h2 style="color: #f6c23e">28</h2>
+                        </div>
+                        <div class="stat-icon warning">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h4>训练场</h4>
+                            <h2 style="color: #36b9cc">5</h2>
+                        </div>
+                        <div class="stat-icon info">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-lightning-charge"></i> 快捷操作
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-3">
+                                    <a href="/student/add" class="quick-action">
+                                        <i class="bi bi-person-plus text-primary"></i>
+                                        <span>学员报名</span>
+                                    </a>
+                                </div>
+                                <div class="col-3">
+                                    <a href="/student/list" class="quick-action">
+                                        <i class="bi bi-search text-success"></i>
+                                        <span>查询学员</span>
+                                    </a>
+                                </div>
+                                <div class="col-3">
+                                    <a href="#" class="quick-action">
+                                        <i class="bi bi-calendar-plus text-warning"></i>
+                                        <span>考试预约</span>
+                                    </a>
+                                </div>
+                                <div class="col-3">
+                                    <a href="#" class="quick-action">
+                                        <i class="bi bi-clock-history text-info"></i>
+                                        <span>练车预约</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-clock-history"></i> 最近学员报名记录
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>学员编号</th>
+                                            <th>姓名</th>
+                                            <th>电话</th>
+                                            <th>报名日期</th>
+                                            <th>状态</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>S20260001</td>
+                                            <td>张三</td>
+                                            <td>135****0001</td>
+                                            <td>2026-04-01</td>
+                                            <td><span class="badge bg-success">正常</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>S20260002</td>
+                                            <td>李四</td>
+                                            <td>135****0002</td>
+                                            <td>2026-04-05</td>
+                                            <td><span class="badge bg-success">正常</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>S20260003</td>
+                                            <td>王五</td>
+                                            <td>135****0003</td>
+                                            <td>2026-04-10</td>
+                                            <td><span class="badge bg-info">科目二</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-info-circle"></i> 系统信息
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <span>系统版本</span>
+                                    <span class="text-muted">1.0.0</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <span>开发框架</span>
+                                    <span class="text-muted">Spring Boot 3.2</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <span>数据库</span>
+                                    <span class="text-muted">MySQL 8.0</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <span>当前时间</span>
+                                    <span class="text-muted" th:text="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd HH:mm')}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-star"></i> 常用功能
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="/student/list" class="btn btn-outline-primary">
+                                    <i class="bi bi-people"></i> 学员管理
+                                </a>
+                                <a href="/coach/list" class="btn btn-outline-success">
+                                    <i class="bi bi-person-badge"></i> 教练管理
+                                </a>
+                                <a href="/field/list" class="btn btn-outline-info">
+                                    <i class="bi bi-geo-alt"></i> 训练场管理
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: secondhand_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ld123456
+      MYSQL_DATABASE: secondhand_market
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - secondhand_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: secondhand_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - secondhand_network
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: secondhand_backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: development
+      DATABASE_URL: mysql+pymysql://root:ld123456@mysql:3306/secondhand_market
+      SECRET_KEY: secondhand-market-secret-key-2024
+      JWT_SECRET_KEY: jwt-secret-key-2024
+    volumes:
+      - ../backend:/app
+      - uploads:/app/app/static/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - secondhand_network
+
+volumes:
+  mysql_data:
+  redis_data:
+  uploads:
+
+networks:
+  secondhand_network:
+    driver: bridge

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>驾校车辆教练排班管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>驾校车辆教练排班管理系统</h1>
+            <p class="subtitle">Driving School Vehicle & Coach Scheduling System</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="dashboard-grid">
+                <a href="/coach" class="dashboard-card">
+                    <div class="card-icon">👨‍🏫</div>
+                    <div class="card-title">教练管理</div>
+                    <div class="card-desc">管理教练信息</div>
+                </a>
+                
+                <a href="/vehicle" class="dashboard-card">
+                    <div class="card-icon">🚗</div>
+                    <div class="card-title">车辆管理</div>
+                    <div class="card-desc">管理驾校车辆档案</div>
+                </a>
+                
+                <a href="/timeslot" class="dashboard-card">
+                    <div class="card-icon">⏰</div>
+                    <div class="card-title">时段管理</div>
+                    <div class="card-desc">设置练车时段</div>
+                </a>
+                
+                <a href="/schedule" class="dashboard-card">
+                    <div class="card-icon">📅</div>
+                    <div class="card-title">排班管理</div>
+                    <div class="card-desc">教练车辆排班</div>
+                </a>
+                
+                <a href="/student" class="dashboard-card">
+                    <div class="card-icon">👨‍🎓</div>
+                    <div class="card-title">学员管理</div>
+                    <div class="card-desc">管理学员信息</div>
+                </a>
+                
+                <a href="/booking" class="dashboard-card">
+                    <div class="card-icon">📝</div>
+                    <div class="card-title">预约练车</div>
+                    <div class="card-desc">学员预约练车</div>
+                </a>
+                
+                <a href="/appointment" class="dashboard-card">
+                    <div class="card-icon">📋</div>
+                    <div class="card-title">预约记录</div>
+                    <div class="card-desc">查询预约记录</div>
+                </a>
+                
+                <a href="/maintenance" class="dashboard-card">
+                    <div class="card-icon">🔧</div>
+                    <div class="card-title">车辆维护</div>
+                    <div class="card-desc">车辆维护管理</div>
+                </a>
+            </div>
+        </div>
+        
+        <footer class="footer">
+            <p>© 2026 驾校车辆教练排班管理系统 | SpringBoot3 + MyBatis-Plus + MySQL</p>
+        </footer>
+    </div>
+    
+    <script src="/js/common.js"></script>
+</body>
+</html>

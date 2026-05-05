@@ -1,0 +1,153 @@
+{
+    "pages": [
+        {
+            "path": "pages/index/index",
+            "style": {
+                "navigationBarTitleText": "二手数码商城",
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/category/category",
+            "style": {
+                "navigationBarTitleText": "分类"
+            }
+        },
+        {
+            "path": "pages/publish/publish",
+            "style": {
+                "navigationBarTitleText": "发布商品"
+            }
+        },
+        {
+            "path": "pages/chat/chat",
+            "style": {
+                "navigationBarTitleText": "消息"
+            }
+        },
+        {
+            "path": "pages/profile/profile",
+            "style": {
+                "navigationBarTitleText": "我的",
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/product/detail",
+            "style": {
+                "navigationBarTitleText": "商品详情"
+            }
+        },
+        {
+            "path": "pages/product/list",
+            "style": {
+                "navigationBarTitleText": "商品列表"
+            }
+        },
+        {
+            "path": "pages/user/login",
+            "style": {
+                "navigationBarTitleText": "登录"
+            }
+        },
+        {
+            "path": "pages/user/register",
+            "style": {
+                "navigationBarTitleText": "注册"
+            }
+        },
+        {
+            "path": "pages/user/profile",
+            "style": {
+                "navigationBarTitleText": "个人资料"
+            }
+        },
+        {
+            "path": "pages/user/my-products",
+            "style": {
+                "navigationBarTitleText": "我的发布"
+            }
+        },
+        {
+            "path": "pages/user/my-favorites",
+            "style": {
+                "navigationBarTitleText": "我的收藏"
+            }
+        },
+        {
+            "path": "pages/user/my-purchases",
+            "style": {
+                "navigationBarTitleText": "我的购买"
+            }
+        },
+        {
+            "path": "pages/user/my-sales",
+            "style": {
+                "navigationBarTitleText": "我的出售"
+            }
+        },
+        {
+            "path": "pages/chat/detail",
+            "style": {
+                "navigationBarTitleText": "聊天"
+            }
+        },
+        {
+            "path": "pages/search/index",
+            "style": {
+                "navigationBarTitleText": "搜索"
+            }
+        },
+        {
+            "path": "pages/transaction/detail",
+            "style": {
+                "navigationBarTitleText": "订单详情"
+            }
+        }
+    ],
+    "globalStyle": {
+        "navigationBarTextStyle": "black",
+        "navigationBarTitleText": "二手数码商城",
+        "navigationBarBackgroundColor": "#FFFFFF",
+        "backgroundColor": "#F5F5F5",
+        "backgroundTextStyle": "dark"
+    },
+    "tabBar": {
+        "color": "#999999",
+        "selectedColor": "#FF6B35",
+        "borderStyle": "black",
+        "backgroundColor": "#FFFFFF",
+        "list": [
+            {
+                "pagePath": "pages/index/index",
+                "text": "首页",
+                "iconPath": "static/tabbar/home.png",
+                "selectedIconPath": "static/tabbar/home-active.png"
+            },
+            {
+                "pagePath": "pages/category/category",
+                "text": "分类",
+                "iconPath": "static/tabbar/category.png",
+                "selectedIconPath": "static/tabbar/category-active.png"
+            },
+            {
+                "pagePath": "pages/publish/publish",
+                "text": "发布",
+                "iconPath": "static/tabbar/publish.png",
+                "selectedIconPath": "static/tabbar/publish-active.png"
+            },
+            {
+                "pagePath": "pages/chat/chat",
+                "text": "消息",
+                "iconPath": "static/tabbar/chat.png",
+                "selectedIconPath": "static/tabbar/chat-active.png"
+            },
+            {
+                "pagePath": "pages/profile/profile",
+                "text": "我的",
+                "iconPath": "static/tabbar/profile.png",
+                "selectedIconPath": "static/tabbar/profile-active.png"
+            }
+        ]
+    }
+}

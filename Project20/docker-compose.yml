@@ -1,0 +1,97 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: foodie-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ld123456
+      MYSQL_DATABASE: foodie
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command:
+      [
+        "mysqld",
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_unicode_ci",
+        "--default-time-zone=+8:00",
+      ]
+    networks:
+      - foodie-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: foodie-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - foodie-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: foodie-backend
+    restart: always
+    environment:
+      - DJANGO_SETTINGS_MODULE=foodie.settings
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=foodie
+      - DB_USER=root
+      - DB_PASSWORD=ld123456
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - media_data:/app/media
+      - static_data:/app/static
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - foodie-network
+    command: >
+      sh -c "
+        python manage.py wait_for_db &&
+        python manage.py makemigrations &&
+        python manage.py migrate &&
+        python manage.py init_admin &&
+        python manage.py init_data &&
+        python manage.py collectstatic --noinput &&
+        python manage.py runserver 0.0.0.0:8000
+      "
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: foodie-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - foodie-network
+
+volumes:
+  mysql_data:
+  redis_data:
+  media_data:
+  static_data:
+
+networks:
+  foodie-network:
+    driver: bridge

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>预约记录 - 驾校车辆教练排班管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h2>预约记录</h2>
+            <div class="header-actions">
+                <a href="/" class="btn btn-secondary">返回首页</a>
+                <button id="refreshBtn" class="btn btn-primary">刷新</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>学员</th>
+                        <th>教练</th>
+                        <th>车辆</th>
+                        <th>日期</th>
+                        <th>时段</th>
+                        <th>预约时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="appointmentTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script src="/js/common.js"></script>
+    <script>
+        var statusMap = {
+            1: { text: '已预约', class: 'status-active' },
+            2: { text: '已签到', class: 'status-warning' },
+            3: { text: '已取消', class: 'status-inactive' },
+            4: { text: '已完成', class: 'status-success' }
+        };
+        
+        $(document).ready(function() {
+            loadAppointments();
+            
+            $('#refreshBtn').click(function() {
+                loadAppointments();
+            });
+        });
+        
+        function loadAppointments() {
+            $.get('/api/appointment/list', function(res) {
+                if (res.code === 200) {
+                    var html = '';
+                    if (res.data.length === 0) {
+                        html = '<tr><td colspan="9" class="text-center">暂无预约记录</td></tr>';
+                    } else {
+                        res.data.forEach(function(a) {
+                            var status = statusMap[a.status] || { text: '未知', class: 'status-inactive' };
+                            
+                            html += '<tr>';
+                            html += '<td>' + a.id + '</td>';
+                            html += '<td>' + a.studentName + '</td>';
+                            html += '<td>' + a.coachName + '</td>';
+                            html += '<td>' + a.vehiclePlate + '</td>';
+                            html += '<td>' + a.scheduleDate + '</td>';
+                            html += '<td>' + a.slotName + '<br><small>' + a.startTime + '-' + a.endTime + '</small></td>';
+                            html += '<td>' + (a.appointmentTime || '-') + '</td>';
+                            html += '<td><span class="status-badge ' + status.class + '">' + status.text + '</span></td>';
+                            html += '<td>';
+                            
+                            if (a.status === 1) {
+                                html += '<button class="btn btn-sm btn-success" onclick="checkIn(' + a.id + ')">签到</button>';
+                                html += '<button class="btn btn-sm btn-warning" onclick="cancelAppointment(' + a.id + ')">取消</button>';
+                            } else if (a.status === 2) {
+                                html += '<button class="btn btn-sm btn-success" onclick="complete(' + a.id + ')">完成</button>';
+                            }
+                            
+                            html += '</td>';
+                            html += '</tr>';
+                        });
+                    }
+                    $('#appointmentTableBody').html(html);
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function checkIn(id) {
+            if (confirm('确定要签到吗？')) {
+                $.post('/api/appointment/checkin/' + id, function(res) {
+                    if (res.code === 200) {
+                        loadAppointments();
+                        showMessage('success', '签到成功');
+                    } else {
+                        showMessage('error', res.message);
+                    }
+                });
+            }
+        }
+        
+        function complete(id) {
+            if (confirm('确定要完成该预约吗？')) {
+                $.post('/api/appointment/complete/' + id, function(res) {
+                    if (res.code === 200) {
+                        loadAppointments();
+                        showMessage('success', '完成成功');
+                    } else {
+                        showMessage('error', res.message);
+                    }
+                });
+            }
+        }
+        
+        function cancelAppointment(id) {
+            var reason = prompt('请输入取消原因（可选）：');
+            if (reason !== null) {
+                var url = '/api/appointment/cancel/' + id;
+                if (reason) {
+                    url += '?reason=' + encodeURIComponent(reason);
+                }
+                $.post(url, function(res) {
+                    if (res.code === 200) {
+                        loadAppointments();
+                        showMessage('success', '取消成功');
+                    } else {
+                        showMessage('error', res.message);
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

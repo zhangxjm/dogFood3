@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车辆管理 - 驾校车辆教练排班管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h2>车辆管理</h2>
+            <div class="header-actions">
+                <a href="/" class="btn btn-secondary">返回首页</a>
+                <button id="addBtn" class="btn btn-primary">添加车辆</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>车牌号</th>
+                        <th>车辆类型</th>
+                        <th>品牌型号</th>
+                        <th>购买日期</th>
+                        <th>上次维护</th>
+                        <th>下次维护</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="vehicleTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加车辆</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="vehicleForm">
+                    <input type="hidden" id="vehicleId">
+                    <div class="form-group">
+                        <label>车牌号 <span class="required">*</span></label>
+                        <input type="text" id="plateNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label>车辆类型 <span class="required">*</span></label>
+                        <select id="vehicleType" required>
+                            <option value="C1">C1(手动挡)</option>
+                            <option value="C2">C2(自动挡)</option>
+                            <option value="C3">C3</option>
+                            <option value="C4">C4</option>
+                            <option value="D">D(三轮摩托车)</option>
+                            <option value="E">E(二轮摩托车)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>品牌型号</label>
+                        <input type="text" id="brand">
+                    </div>
+                    <div class="form-group">
+                        <label>购买日期</label>
+                        <input type="date" id="purchaseDate">
+                    </div>
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select id="status">
+                            <option value="1">可用</option>
+                            <option value="0">维修中</option>
+                            <option value="2">报废</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>上次维护日期</label>
+                        <input type="date" id="lastMaintenanceDate">
+                    </div>
+                    <div class="form-group">
+                        <label>下次维护日期</label>
+                        <input type="date" id="nextMaintenanceDate">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary closeBtn">取消</button>
+                <button type="button" id="saveBtn" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/common.js"></script>
+    <script>
+        $(document).ready(function() {
+            loadVehicles();
+            
+            $('#addBtn').click(function() {
+                $('#modalTitle').text('添加车辆');
+                $('#vehicleForm')[0].reset();
+                $('#vehicleId').val('');
+                $('#modal').show();
+            });
+            
+            $('.close, .closeBtn').click(function() {
+                $('#modal').hide();
+            });
+            
+            $('#saveBtn').click(function() {
+                saveVehicle();
+            });
+            
+            $(window).click(function(e) {
+                if (e.target == document.getElementById('modal')) {
+                    $('#modal').hide();
+                }
+            });
+        });
+        
+        function loadVehicles() {
+            $.get('/api/vehicle/all', function(res) {
+                if (res.code === 200) {
+                    var html = '';
+                    res.data.forEach(function(v) {
+                        var statusClass = 'status-active';
+                        var statusText = '可用';
+                        if (v.status === 0) { statusClass = 'status-warning'; statusText = '维修中'; }
+                        else if (v.status === 2) { statusClass = 'status-inactive'; statusText = '报废'; }
+                        
+                        html += '<tr>';
+                        html += '<td>' + v.id + '</td>';
+                        html += '<td>' + v.plateNumber + '</td>';
+                        html += '<td>' + v.vehicleType + '</td>';
+                        html += '<td>' + (v.brand || '-') + '</td>';
+                        html += '<td>' + (v.purchaseDate || '-') + '</td>';
+                        html += '<td>' + (v.lastMaintenanceDate || '-') + '</td>';
+                        html += '<td>' + (v.nextMaintenanceDate || '-') + '</td>';
+                        html += '<td><span class="status-badge ' + statusClass + '">' + statusText + '</span></td>';
+                        html += '<td>';
+                        html += '<button class="btn btn-sm btn-edit" onclick="editVehicle(' + v.id + ')">编辑</button>';
+                        html += '<button class="btn btn-sm btn-danger" onclick="deleteVehicle(' + v.id + ')">删除</button>';
+                        html += '</td>';
+                        html += '</tr>';
+                    });
+                    $('#vehicleTableBody').html(html);
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function editVehicle(id) {
+            $.get('/api/vehicle/' + id, function(res) {
+                if (res.code === 200) {
+                    var v = res.data;
+                    $('#modalTitle').text('编辑车辆');
+                    $('#vehicleId').val(v.id);
+                    $('#plateNumber').val(v.plateNumber);
+                    $('#vehicleType').val(v.vehicleType);
+                    $('#brand').val(v.brand || '');
+                    $('#purchaseDate').val(v.purchaseDate || '');
+                    $('#status').val(v.status);
+                    $('#lastMaintenanceDate').val(v.lastMaintenanceDate || '');
+                    $('#nextMaintenanceDate').val(v.nextMaintenanceDate || '');
+                    $('#modal').show();
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function saveVehicle() {
+            var id = $('#vehicleId').val();
+            var data = {
+                plateNumber: $('#plateNumber').val(),
+                vehicleType: $('#vehicleType').val(),
+                brand: $('#brand').val(),
+                purchaseDate: $('#purchaseDate').val() || null,
+                status: parseInt($('#status').val()),
+                lastMaintenanceDate: $('#lastMaintenanceDate').val() || null,
+                nextMaintenanceDate: $('#nextMaintenanceDate').val() || null
+            };
+            
+            if (!data.plateNumber || !data.vehicleType) {
+                showMessage('error', '请填写必填字段');
+                return;
+            }
+            
+            if (id) {
+                data.id = parseInt(id);
+                $.ajax({
+                    url: '/api/vehicle/update',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadVehicles();
+                            showMessage('success', '更新成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            } else {
+                $.ajax({
+                    url: '/api/vehicle/add',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadVehicles();
+                            showMessage('success', '添加成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            }
+        }
+        
+        function deleteVehicle(id) {
+            if (confirm('确定要删除该车辆吗？')) {
+                $.post('/api/vehicle/delete/' + id, function(res) {
+                    if (res.code === 200) {
+                        loadVehicles();
+                        showMessage('success', '删除成功');
+                    } else {
+                        showMessage('error', res.message);
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>排班管理 - 驾校车辆教练排班管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h2>排班管理</h2>
+            <div class="header-actions">
+                <a href="/" class="btn btn-secondary">返回首页</a>
+                <button id="addBtn" class="btn btn-primary">添加排班</button>
+            </div>
+        </div>
+        
+        <div class="filter-bar">
+            <label>查询日期：</label>
+            <input type="date" id="searchDate" value="">
+            <button id="searchBtn" class="btn btn-primary">查询</button>
+            <button id="todayBtn" class="btn btn-secondary">今天</button>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>排班日期</th>
+                        <th>时段</th>
+                        <th>教练</th>
+                        <th>车辆</th>
+                        <th>学员数/最大</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加排班</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="scheduleForm">
+                    <input type="hidden" id="scheduleId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>排班日期 <span class="required">*</span></label>
+                            <input type="date" id="scheduleDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>时段 <span class="required">*</span></label>
+                            <select id="slotId" required>
+                                <option value="">请选择时段</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>教练 <span class="required">*</span></label>
+                            <select id="coachId" required>
+                                <option value="">请选择教练</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>车辆 <span class="required">*</span></label>
+                            <select id="vehicleId" required>
+                                <option value="">请选择车辆</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>最大学员数</label>
+                        <input type="number" id="maxStudents" value="4" min="1" max="10">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary closeBtn">取消</button>
+                <button type="button" id="checkConflictBtn" class="btn btn-warning">检查冲突</button>
+                <button type="button" id="saveBtn" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/common.js"></script>
+    <script>
+        var today = new Date().toISOString().split('T')[0];
+        
+        $(document).ready(function() {
+            $('#searchDate').val(today);
+            loadSchedules(today);
+            loadSelects();
+            
+            $('#searchBtn').click(function() {
+                var date = $('#searchDate').val();
+                if (date) {
+                    loadSchedules(date);
+                }
+            });
+            
+            $('#todayBtn').click(function() {
+                $('#searchDate').val(today);
+                loadSchedules(today);
+            });
+            
+            $('#addBtn').click(function() {
+                $('#modalTitle').text('添加排班');
+                $('#scheduleForm')[0].reset();
+                $('#scheduleId').val('');
+                $('#maxStudents').val(4);
+                $('#modal').show();
+            });
+            
+            $('.close, .closeBtn').click(function() {
+                $('#modal').hide();
+            });
+            
+            $('#checkConflictBtn').click(function() {
+                checkConflict();
+            });
+            
+            $('#saveBtn').click(function() {
+                saveSchedule();
+            });
+            
+            $(window).click(function(e) {
+                if (e.target == document.getElementById('modal')) {
+                    $('#modal').hide();
+                }
+            });
+        });
+        
+        function loadSelects() {
+            $.get('/api/coach/list', function(res) {
+                if (res.code === 200) {
+                    var html = '<option value="">请选择教练</option>';
+                    res.data.forEach(function(c) {
+                        html += '<option value="' + c.id + '">' + c.name + ' (' + c.teachType + ')</option>';
+                    });
+                    $('#coachId').html(html);
+                }
+            });
+            
+            $.get('/api/vehicle/list', function(res) {
+                if (res.code === 200) {
+                    var html = '<option value="">请选择车辆</option>';
+                    res.data.forEach(function(v) {
+                        html += '<option value="' + v.id + '">' + v.plateNumber + ' (' + v.vehicleType + ')</option>';
+                    });
+                    $('#vehicleId').html(html);
+                }
+            });
+            
+            $.get('/api/timeslot/list', function(res) {
+                if (res.code === 200) {
+                    var weekDays = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+                    var html = '<option value="">请选择时段</option>';
+                    res.data.forEach(function(s) {
+                        html += '<option value="' + s.id + '">' + weekDays[s.dayOfWeek] + ' ' + s.slotName + ' (' + s.startTime + '-' + s.endTime + ')</option>';
+                    });
+                    $('#slotId').html(html);
+                }
+            });
+        }
+        
+        function loadSchedules(date) {
+            $.get('/api/schedule/date/' + date, function(res) {
+                if (res.code === 200) {
+                    var html = '';
+                    if (res.data.length === 0) {
+                        html = '<tr><td colspan="8" class="text-center">暂无排班数据</td></tr>';
+                    } else {
+                        res.data.forEach(function(s) {
+                            var statusClass = 'status-active';
+                            var statusText = '可用';
+                            if (s.status === 2) { statusClass = 'status-warning'; statusText = '已满'; }
+                            else if (s.status === 0) { statusClass = 'status-inactive'; statusText = '取消'; }
+                            
+                            html += '<tr>';
+                            html += '<td>' + s.id + '</td>';
+                            html += '<td>' + s.scheduleDate + '</td>';
+                            html += '<td>' + s.slotName + '<br><small>' + s.startTime + '-' + s.endTime + '</small></td>';
+                            html += '<td>' + s.coachName + '</td>';
+                            html += '<td>' + s.vehiclePlate + '</td>';
+                            html += '<td>' + s.currentStudents + '/' + s.maxStudents + '</td>';
+                            html += '<td><span class="status-badge ' + statusClass + '">' + statusText + '</span></td>';
+                            html += '<td>';
+                            html += '<button class="btn btn-sm btn-edit" onclick="editSchedule(' + s.id + ')">编辑</button>';
+                            html += '<button class="btn btn-sm btn-danger" onclick="deleteSchedule(' + s.id + ')">删除</button>';
+                            html += '</td>';
+                            html += '</tr>';
+                        });
+                    }
+                    $('#scheduleTableBody').html(html);
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function editSchedule(id) {
+            $.get('/api/schedule/' + id, function(res) {
+                if (res.code === 200) {
+                    var s = res.data;
+                    $('#modalTitle').text('编辑排班');
+                    $('#scheduleId').val(s.id);
+                    $('#scheduleDate').val(s.scheduleDate);
+                    $('#slotId').val(s.slotId);
+                    $('#coachId').val(s.coachId);
+                    $('#vehicleId').val(s.vehicleId);
+                    $('#maxStudents').val(s.maxStudents);
+                    $('#modal').show();
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function checkConflict() {
+            var coachId = $('#coachId').val();
+            var vehicleId = $('#vehicleId').val();
+            var date = $('#scheduleDate').val();
+            var slotId = $('#slotId').val();
+            var scheduleId = $('#scheduleId').val();
+            
+            if (!coachId || !vehicleId || !date || !slotId) {
+                showMessage('error', '请填写完整信息后检查冲突');
+                return;
+            }
+            
+            var url = '/api/schedule/check-conflict?coachId=' + coachId + '&vehicleId=' + vehicleId + 
+                      '&date=' + date + '&slotId=' + slotId;
+            if (scheduleId) {
+                url += '&excludeId=' + scheduleId;
+            }
+            
+            $.get(url, function(res) {
+                if (res.code === 200) {
+                    showMessage('success', '无冲突，可以排班');
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function saveSchedule() {
+            var id = $('#scheduleId').val();
+            var data = {
+                coachId: parseInt($('#coachId').val()),
+                vehicleId: parseInt($('#vehicleId').val()),
+                slotId: parseInt($('#slotId').val()),
+                scheduleDate: $('#scheduleDate').val(),
+                maxStudents: parseInt($('#maxStudents').val()) || 4
+            };
+            
+            if (!data.coachId || !data.vehicleId || !data.slotId || !data.scheduleDate) {
+                showMessage('error', '请填写必填字段');
+                return;
+            }
+            
+            if (id) {
+                data.id = parseInt(id);
+                $.ajax({
+                    url: '/api/schedule/update',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadSchedules($('#searchDate').val());
+                            showMessage('success', '更新成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            } else {
+                $.ajax({
+                    url: '/api/schedule/add',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadSchedules($('#searchDate').val());
+                            showMessage('success', '添加成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            }
+        }
+        
+        function deleteSchedule(id) {
+            if (confirm('确定要删除该排班吗？')) {
+                $.post('/api/schedule/delete/' + id, function(res) {
+                    if (res.code === 200) {
+                        loadSchedules($('#searchDate').val());
+                        showMessage('success', '删除成功');
+                    } else {
+                        showMessage('error', res.message);
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

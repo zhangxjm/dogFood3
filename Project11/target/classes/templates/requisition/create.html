@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>申请领用 - 企业办公用品申领系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            background: linear-gradient(180deg, #00b09b 0%, #96c93d 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 12px 20px;
+            border-radius: 0;
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        .sidebar-brand {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+        .content-area {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .top-navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px 30px;
+        }
+        .page-content {
+            padding: 30px;
+        }
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        .supply-item {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+        }
+        .supply-item.selected {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar p-0">
+                <div class="sidebar-brand">
+                    <i class="bi bi-box-seam"></i> 办公用品系统
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" th:href="@{/user/dashboard}">
+                        <i class="bi bi-speedometer2"></i> 仪表盘
+                    </a>
+                    <a class="nav-link active" th:href="@{/requisition/create}">
+                        <i class="bi bi-plus-circle"></i> 申请领用
+                    </a>
+                    <a class="nav-link" th:href="@{/requisition/my-list}">
+                        <i class="bi bi-file-text"></i> 我的申领
+                    </a>
+                </nav>
+            </div>
+            
+            <div class="col-md-10 content-area p-0">
+                <div class="top-navbar d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0">申请领用办公用品</h4>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="me-3">
+                            <i class="bi bi-person-circle"></i> 
+                            <span sec:authentication="name"></span>
+                        </span>
+                        <a th:href="@{/logout}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> 退出
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="page-content">
+                    <div class="form-container">
+                        <h5 class="mb-4"><i class="bi bi-plus-circle"></i> 填写领用申请</h5>
+                        
+                        <form th:action="@{/requisition/create}" method="post" id="requisitionForm">
+                            <div class="mb-4">
+                                <h6 class="mb-3">请选择需要领用的办公用品（可多选）：</h6>
+                                
+                                <div class="row">
+                                    <div class="col-md-6" th:each="supply, stat : ${supplies}">
+                                        <div class="supply-item" th:id="${'supply_' + supply.id}">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <input type="checkbox" class="form-check-input supply-checkbox" 
+                                                           th:id="${'check_' + supply.id}" 
+                                                           th:value="${supply.id}">
+                                                    <label class="form-check-label ms-2" th:for="${'check_' + supply.id}">
+                                                        <strong th:text="${supply.supplyName}">办公用品</strong>
+                                                        <small class="text-muted ms-2" th:text="${supply.specification}">规格</small>
+                                                        <small class="text-muted ms-2" th:text="'(' + supply.unit + ')'">单位</small>
+                                                    </label>
+                                                </div>
+                                                <div class="input-group input-group-sm" style="width: 120px;">
+                                                    <span class="input-group-text">数量</span>
+                                                    <input type="number" class="form-control quantity-input" 
+                                                           th:data-supply-id="${supply.id}"
+                                                           min="1" value="1" disabled>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">申请备注（可选）</label>
+                                <textarea class="form-control" name="remark" rows="3" placeholder="请输入申请备注..."></textarea>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end">
+                                <a th:href="@{/user/dashboard}" class="btn btn-secondary me-2">
+                                    <i class="bi bi-arrow-left"></i> 返回
+                                </a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-send"></i> 提交申请
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('.supply-checkbox').forEach(function(checkbox) {
+            checkbox.addEventListener('change', function() {
+                var supplyId = this.value;
+                var quantityInput = document.querySelector('.quantity-input[data-supply-id="' + supplyId + '"]');
+                var supplyItem = document.getElementById('supply_' + supplyId);
+                
+                if (this.checked) {
+                    quantityInput.disabled = false;
+                    quantityInput.name = 'quantities';
+                    supplyItem.classList.add('selected');
+                    
+                    var hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'supplyIds';
+                    hiddenInput.value = supplyId;
+                    hiddenInput.id = 'hidden_' + supplyId;
+                    document.getElementById('requisitionForm').appendChild(hiddenInput);
+                } else {
+                    quantityInput.disabled = true;
+                    quantityInput.name = '';
+                    supplyItem.classList.remove('selected');
+                    
+                    var hiddenInput = document.getElementById('hidden_' + supplyId);
+                    if (hiddenInput) {
+                        hiddenInput.remove();
+                    }
+                }
+            });
+        });
+        
+        document.getElementById('requisitionForm').addEventListener('submit', function(e) {
+            var checkedBoxes = document.querySelectorAll('.supply-checkbox:checked');
+            if (checkedBoxes.length === 0) {
+                alert('请至少选择一种办公用品！');
+                e.preventDefault();
+                return false;
+            }
+            return true;
+        });
+    </script>
+</body>
+</html>

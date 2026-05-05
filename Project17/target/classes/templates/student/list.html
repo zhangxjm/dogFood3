@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学员管理 - 驾校车辆教练排班管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h2>学员管理</h2>
+            <div class="header-actions">
+                <a href="/" class="btn btn-secondary">返回首页</a>
+                <button id="addBtn" class="btn btn-primary">添加学员</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>学员编号</th>
+                        <th>姓名</th>
+                        <th>性别</th>
+                        <th>电话</th>
+                        <th>报考车型</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加学员</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="studentForm">
+                    <input type="hidden" id="studentId">
+                    <div class="form-group">
+                        <label>姓名 <span class="required">*</span></label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>性别</label>
+                        <select id="gender">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>电话</label>
+                        <input type="text" id="phone">
+                    </div>
+                    <div class="form-group">
+                        <label>身份证号</label>
+                        <input type="text" id="idCard">
+                    </div>
+                    <div class="form-group">
+                        <label>报考车型 <span class="required">*</span></label>
+                        <select id="applyType" required>
+                            <option value="C1">C1(手动挡)</option>
+                            <option value="C2">C2(自动挡)</option>
+                            <option value="C3">C3</option>
+                            <option value="C4">C4</option>
+                            <option value="D">D(三轮摩托车)</option>
+                            <option value="E">E(二轮摩托车)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select id="status">
+                            <option value="1">学习中</option>
+                            <option value="0">结业</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary closeBtn">取消</button>
+                <button type="button" id="saveBtn" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/common.js"></script>
+    <script>
+        $(document).ready(function() {
+            loadStudents();
+            
+            $('#addBtn').click(function() {
+                $('#modalTitle').text('添加学员');
+                $('#studentForm')[0].reset();
+                $('#studentId').val('');
+                $('#modal').show();
+            });
+            
+            $('.close, .closeBtn').click(function() {
+                $('#modal').hide();
+            });
+            
+            $('#saveBtn').click(function() {
+                saveStudent();
+            });
+            
+            $(window).click(function(e) {
+                if (e.target == document.getElementById('modal')) {
+                    $('#modal').hide();
+                }
+            });
+        });
+        
+        function loadStudents() {
+            $.get('/api/student/list', function(res) {
+                if (res.code === 200) {
+                    var html = '';
+                    res.data.forEach(function(s) {
+                        html += '<tr>';
+                        html += '<td>' + s.id + '</td>';
+                        html += '<td>' + (s.studentNo || '-') + '</td>';
+                        html += '<td>' + s.name + '</td>';
+                        html += '<td>' + s.gender + '</td>';
+                        html += '<td>' + (s.phone || '-') + '</td>';
+                        html += '<td>' + s.applyType + '</td>';
+                        html += '<td><span class="status-badge ' + (s.status === 1 ? 'status-active' : 'status-inactive') + '">' + 
+                                (s.status === 1 ? '学习中' : '结业') + '</span></td>';
+                        html += '<td>';
+                        html += '<button class="btn btn-sm btn-edit" onclick="editStudent(' + s.id + ')">编辑</button>';
+                        html += '<button class="btn btn-sm btn-primary" onclick="viewAppointments(' + s.id + ')">预约记录</button>';
+                        html += '<button class="btn btn-sm btn-danger" onclick="deleteStudent(' + s.id + ')">删除</button>';
+                        html += '</td>';
+                        html += '</tr>';
+                    });
+                    $('#studentTableBody').html(html);
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function editStudent(id) {
+            $.get('/api/student/' + id, function(res) {
+                if (res.code === 200) {
+                    var s = res.data;
+                    $('#modalTitle').text('编辑学员');
+                    $('#studentId').val(s.id);
+                    $('#name').val(s.name);
+                    $('#gender').val(s.gender);
+                    $('#phone').val(s.phone || '');
+                    $('#idCard').val(s.idCard || '');
+                    $('#applyType').val(s.applyType);
+                    $('#status').val(s.status);
+                    $('#modal').show();
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function viewAppointments(id) {
+            window.location.href = '/appointment?studentId=' + id;
+        }
+        
+        function saveStudent() {
+            var id = $('#studentId').val();
+            var data = {
+                name: $('#name').val(),
+                gender: $('#gender').val(),
+                phone: $('#phone').val(),
+                idCard: $('#idCard').val(),
+                applyType: $('#applyType').val(),
+                status: parseInt($('#status').val())
+            };
+            
+            if (!data.name || !data.applyType) {
+                showMessage('error', '请填写必填字段');
+                return;
+            }
+            
+            if (id) {
+                data.id = parseInt(id);
+                $.ajax({
+                    url: '/api/student/update',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadStudents();
+                            showMessage('success', '更新成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            } else {
+                $.ajax({
+                    url: '/api/student/add',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadStudents();
+                            showMessage('success', '添加成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            }
+        }
+        
+        function deleteStudent(id) {
+            if (confirm('确定要删除该学员吗？')) {
+                $.post('/api/student/delete/' + id, function(res) {
+                    if (res.code === 200) {
+                        loadStudents();
+                        showMessage('success', '删除成功');
+                    } else {
+                        showMessage('error', res.message);
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

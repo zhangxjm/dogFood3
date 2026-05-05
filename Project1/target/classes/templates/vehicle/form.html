@@ -1,0 +1,250 @@
+<!doctype html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title
+      th:text="${vehicle == null ? '新增车型 - 驾校预约管理系统' : '编辑车型 - 驾校预约管理系统'}"
+    >
+      编辑车型
+    </title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --sidebar-width: 250px;
+        --topbar-height: 60px;
+      }
+      body {
+        background-color: #f5f7fa;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: var(--sidebar-width);
+        background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        z-index: 1000;
+        padding: 20px 0;
+      }
+      .sidebar-brand {
+        color: white;
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
+        padding: 0 20px 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        margin-bottom: 20px;
+      }
+      .sidebar-nav {
+        list-style: none;
+        padding: 0 15px;
+      }
+      .sidebar-nav li a {
+        display: flex;
+        align-items: center;
+        color: rgba(255, 255, 255, 0.85);
+        padding: 12px 15px;
+        margin-bottom: 5px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s;
+      }
+      .sidebar-nav li a:hover,
+      .sidebar-nav li a.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+      }
+      .sidebar-nav li a i {
+        margin-right: 10px;
+        font-size: 18px;
+      }
+      .main-content {
+        margin-left: var(--sidebar-width);
+        min-height: 100vh;
+      }
+      .topbar {
+        height: var(--topbar-height);
+        background: white;
+        border-bottom: 1px solid #e3e6f0;
+        padding: 0 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .page-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #5a5c69;
+      }
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .user-name {
+        color: #5a5c69;
+        font-weight: 500;
+      }
+      .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+      }
+      .card-header {
+        background: white;
+        border-bottom: 1px solid #e3e6f0;
+        padding: 15px 20px;
+        border-radius: 12px 12px 0 0 !important;
+        font-weight: 600;
+        color: #5a5c69;
+      }
+      .form-label {
+        font-weight: 500;
+        color: #5a5c69;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <i class="bi bi-car-front-fill"></i> 驾校预约管理系统
+      </div>
+      <ul class="sidebar-nav">
+        <li>
+          <a href="/dashboard"><i class="bi bi-speedometer2"></i> 仪表盘</a>
+        </li>
+        <li>
+          <a href="/student/list"><i class="bi bi-people"></i> 学员管理</a>
+        </li>
+        <li>
+          <a href="/coach/list"><i class="bi bi-person-badge"></i> 教练管理</a>
+        </li>
+        <li>
+          <a href="/vehicle/list" class="active"
+            ><i class="bi bi-truck"></i> 车型管理</a
+          >
+        </li>
+        <li>
+          <a href="/field/list"><i class="bi bi-geo-alt"></i> 训练场管理</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="main-content">
+      <div class="topbar">
+        <div class="page-title">
+          <i class="bi bi-truck"></i>
+          <span th:text="${vehicle == null ? '新增车型' : '编辑车型'}"
+            >新增车型</span
+          >
+        </div>
+        <div class="user-info">
+          <span class="user-name">
+            <i class="bi bi-person-circle"></i>
+            <span sec:authentication="name">用户名</span>
+          </span>
+          <a href="/logout" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-box-arrow-right"></i> 退出
+          </a>
+        </div>
+      </div>
+
+      <div class="container-fluid py-4">
+        <div class="card">
+          <div class="card-header">
+            <i class="bi bi-journal-text"></i>
+            <span th:text="${vehicle == null ? '车型信息' : '编辑车型信息'}"
+              >车型信息</span
+            >
+          </div>
+          <div class="card-body">
+            <form
+              th:action="@{/vehicle/save}"
+              method="post"
+              th:object="${vehicle}"
+            >
+              <input type="hidden" th:field="*{id}" />
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label"
+                    >车型代码 <span class="text-danger">*</span></label
+                  >
+                  <input
+                    type="text"
+                    th:field="*{typeCode}"
+                    class="form-control"
+                    placeholder="例如：C1、C2"
+                    required
+                  />
+                  <div class="form-text">车型的简称代码</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label"
+                    >车型名称 <span class="text-danger">*</span></label
+                  >
+                  <input
+                    type="text"
+                    th:field="*{typeName}"
+                    class="form-control"
+                    placeholder="例如：小型汽车(C1)"
+                    required
+                  />
+                  <div class="form-text">车型的完整名称</div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">描述</label>
+                  <textarea
+                    th:field="*{description}"
+                    class="form-control"
+                    rows="3"
+                    placeholder="车型的详细描述"
+                  ></textarea>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">状态</label>
+                  <select th:field="*{status}" class="form-select">
+                    <option value="1">启用</option>
+                    <option value="0">禁用</option>
+                  </select>
+                  <div class="form-text">禁用后该车型无法被选择</div>
+                </div>
+              </div>
+
+              <div class="row mt-4">
+                <div class="col-12">
+                  <a href="/vehicle/list" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> 返回列表
+                  </a>
+                  <button type="submit" class="btn btn-primary ms-2">
+                    <i class="bi bi-save"></i> 保存
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

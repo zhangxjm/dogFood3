@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员仪表盘 - 企业办公用品申领系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            background: linear-gradient(180deg, #4e54c8 0%, #8f94fb 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 12px 20px;
+            border-radius: 0;
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        .sidebar-brand {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+        .content-area {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .top-navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .stat-blue { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .stat-green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; }
+        .stat-orange { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .stat-purple { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .page-content {
+            padding: 30px;
+        }
+        .welcome-text {
+            margin-bottom: 30px;
+        }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        .badge-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar p-0">
+                <div class="sidebar-brand">
+                    <i class="bi bi-box-seam"></i> 办公用品系统
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link active" th:href="@{/admin/dashboard}">
+                        <i class="bi bi-speedometer2"></i> 仪表盘
+                    </a>
+                    <a class="nav-link" th:href="@{/supply/list}">
+                        <i class="bi bi-box"></i> 物资管理
+                    </a>
+                    <a class="nav-link" th:href="@{/supply/category/list}">
+                        <i class="bi bi-tags"></i> 分类管理
+                    </a>
+                    <a class="nav-link" th:href="@{/inventory/list}">
+                        <i class="bi bi-archive"></i> 库存管理
+                    </a>
+                    <a class="nav-link" th:href="@{/inventory/low-stock}">
+                        <i class="bi bi-exclamation-triangle"></i> 库存预警
+                    </a>
+                    <a class="nav-link" th:href="@{/approval/list}">
+                        <i class="bi bi-check-circle"></i> 申领审批
+                    </a>
+                    <a class="nav-link" th:href="@{/purchase/list}">
+                        <i class="bi bi-cart-plus"></i> 采购登记
+                    </a>
+                    <a class="nav-link" th:href="@{/check/list}">
+                        <i class="bi bi-clipboard-check"></i> 库存盘点
+                    </a>
+                    <a class="nav-link" th:href="@{/statistics/overview}">
+                        <i class="bi bi-bar-chart"></i> 统计分析
+                    </a>
+                    <a class="nav-link" th:href="@{/statistics/history}">
+                        <i class="bi bi-clock-history"></i> 历史查询
+                    </a>
+                </nav>
+            </div>
+            
+            <div class="col-md-10 content-area p-0">
+                <div class="top-navbar d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0">管理员控制台</h4>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="me-3">
+                            <i class="bi bi-person-circle"></i> 
+                            <span sec:authentication="name"></span>
+                            <span class="text-muted ms-1">(管理员)</span>
+                        </span>
+                        <a th:href="@{/logout}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> 退出
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="page-content">
+                    <div class="welcome-text">
+                        <h5>欢迎回来，<span th:text="${user.realName}"></span>！</h5>
+                        <p class="text-muted">今天是 <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy年MM月dd日 EEEE')}"></span></p>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-muted mb-1">办公用品总数</h6>
+                                        <h3 class="mb-0" th:text="${supplyCount}">0</h3>
+                                    </div>
+                                    <div class="stat-icon stat-blue">
+                                        <i class="bi bi-box"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-muted mb-1">申领单总数</h6>
+                                        <h3 class="mb-0" th:text="${requisitionCount}">0</h3>
+                                    </div>
+                                    <div class="stat-icon stat-green">
+                                        <i class="bi bi-file-text"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-muted mb-1">库存预警数量</h6>
+                                        <h3 class="mb-0" th:text="${lowStockCount}">0</h3>
+                                    </div>
+                                    <div class="stat-icon stat-orange">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="text-muted mb-1">系统状态</h6>
+                                        <h3 class="mb-0 text-success">正常</h3>
+                                    </div>
+                                    <div class="stat-icon stat-purple">
+                                        <i class="bi bi-check-circle"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div th:if="${lowStockCount > 0}" class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        有 <strong th:text="${lowStockCount}"></strong> 种物资库存低于预警值，请及时补充！
+                        <a th:href="@{/inventory/low-stock}" class="alert-link ms-2">查看详情</a>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="table-container">
+                                <h6 class="mb-3"><i class="bi bi-lightning"></i> 快捷操作</h6>
+                                <div class="row">
+                                    <div class="col-md-2 mb-2">
+                                        <a th:href="@{/supply/add}" class="btn btn-primary w-100">
+                                            <i class="bi bi-plus-circle"></i> 新增物资
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 mb-2">
+                                        <a th:href="@{/purchase/add}" class="btn btn-success w-100">
+                                            <i class="bi bi-cart-plus"></i> 采购登记
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 mb-2">
+                                        <a th:href="@{/check/create}" class="btn btn-info w-100">
+                                            <i class="bi bi-clipboard-check"></i> 库存盘点
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 mb-2">
+                                        <a th:href="@{/approval/list}" class="btn btn-warning w-100">
+                                            <i class="bi bi-check-circle"></i> 待审批
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 mb-2">
+                                        <a th:href="@{/statistics/department}" class="btn btn-secondary w-100">
+                                            <i class="bi bi-bar-chart"></i> 部门统计
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时段管理 - 驾校车辆教练排班管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h2>时段管理</h2>
+            <div class="header-actions">
+                <a href="/" class="btn btn-secondary">返回首页</a>
+                <button id="addBtn" class="btn btn-primary">添加时段</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>时段名称</th>
+                        <th>星期</th>
+                        <th>开始时间</th>
+                        <th>结束时间</th>
+                        <th>是否周末</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="slotTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加时段</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="slotForm">
+                    <input type="hidden" id="slotId">
+                    <div class="form-group">
+                        <label>时段名称 <span class="required">*</span></label>
+                        <input type="text" id="slotName" required placeholder="如：上午第一节课">
+                    </div>
+                    <div class="form-group">
+                        <label>星期几 <span class="required">*</span></label>
+                        <select id="dayOfWeek" required>
+                            <option value="1">星期一</option>
+                            <option value="2">星期二</option>
+                            <option value="3">星期三</option>
+                            <option value="4">星期四</option>
+                            <option value="5">星期五</option>
+                            <option value="6">星期六</option>
+                            <option value="7">星期日</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>开始时间 <span class="required">*</span></label>
+                        <input type="time" id="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>结束时间 <span class="required">*</span></label>
+                        <input type="time" id="endTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select id="status">
+                            <option value="1">启用</option>
+                            <option value="0">禁用</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary closeBtn">取消</button>
+                <button type="button" id="saveBtn" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/common.js"></script>
+    <script>
+        var weekDays = ['', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
+        
+        $(document).ready(function() {
+            loadSlots();
+            
+            $('#addBtn').click(function() {
+                $('#modalTitle').text('添加时段');
+                $('#slotForm')[0].reset();
+                $('#slotId').val('');
+                $('#modal').show();
+            });
+            
+            $('.close, .closeBtn').click(function() {
+                $('#modal').hide();
+            });
+            
+            $('#saveBtn').click(function() {
+                saveSlot();
+            });
+            
+            $(window).click(function(e) {
+                if (e.target == document.getElementById('modal')) {
+                    $('#modal').hide();
+                }
+            });
+        });
+        
+        function loadSlots() {
+            $.get('/api/timeslot/list', function(res) {
+                if (res.code === 200) {
+                    var html = '';
+                    res.data.forEach(function(s) {
+                        html += '<tr>';
+                        html += '<td>' + s.id + '</td>';
+                        html += '<td>' + s.slotName + '</td>';
+                        html += '<td>' + weekDays[s.dayOfWeek] + '</td>';
+                        html += '<td>' + s.startTime + '</td>';
+                        html += '<td>' + s.endTime + '</td>';
+                        html += '<td>' + (s.isWeekend === 1 ? '是' : '否') + '</td>';
+                        html += '<td><span class="status-badge ' + (s.status === 1 ? 'status-active' : 'status-inactive') + '">' + 
+                                (s.status === 1 ? '启用' : '禁用') + '</span></td>';
+                        html += '<td>';
+                        html += '<button class="btn btn-sm btn-edit" onclick="editSlot(' + s.id + ')">编辑</button>';
+                        html += '<button class="btn btn-sm btn-danger" onclick="deleteSlot(' + s.id + ')">删除</button>';
+                        html += '</td>';
+                        html += '</tr>';
+                    });
+                    $('#slotTableBody').html(html);
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function editSlot(id) {
+            $.get('/api/timeslot/' + id, function(res) {
+                if (res.code === 200) {
+                    var s = res.data;
+                    $('#modalTitle').text('编辑时段');
+                    $('#slotId').val(s.id);
+                    $('#slotName').val(s.slotName);
+                    $('#dayOfWeek').val(s.dayOfWeek);
+                    $('#startTime').val(s.startTime);
+                    $('#endTime').val(s.endTime);
+                    $('#status').val(s.status);
+                    $('#modal').show();
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function saveSlot() {
+            var id = $('#slotId').val();
+            var dayOfWeek = parseInt($('#dayOfWeek').val());
+            var data = {
+                slotName: $('#slotName').val(),
+                dayOfWeek: dayOfWeek,
+                startTime: $('#startTime').val(),
+                endTime: $('#endTime').val(),
+                isWeekend: (dayOfWeek === 6 || dayOfWeek === 7) ? 1 : 0,
+                status: parseInt($('#status').val())
+            };
+            
+            if (!data.slotName || !data.startTime || !data.endTime) {
+                showMessage('error', '请填写必填字段');
+                return;
+            }
+            
+            if (id) {
+                data.id = parseInt(id);
+                $.ajax({
+                    url: '/api/timeslot/update',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadSlots();
+                            showMessage('success', '更新成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            } else {
+                $.ajax({
+                    url: '/api/timeslot/add',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadSlots();
+                            showMessage('success', '添加成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            }
+        }
+        
+        function deleteSlot(id) {
+            if (confirm('确定要删除该时段吗？')) {
+                $.post('/api/timeslot/delete/' + id, function(res) {
+                    if (res.code === 200) {
+                        loadSlots();
+                        showMessage('success', '删除成功');
+                    } else {
+                        showMessage('error', res.message);
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

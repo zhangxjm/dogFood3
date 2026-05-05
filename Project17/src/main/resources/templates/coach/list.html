@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教练管理 - 驾校车辆教练排班管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h2>教练管理</h2>
+            <div class="header-actions">
+                <a href="/" class="btn btn-secondary">返回首页</a>
+                <button id="addBtn" class="btn btn-primary">添加教练</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>性别</th>
+                        <th>电话</th>
+                        <th>教练证号</th>
+                        <th>教授车型</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="coachTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加教练</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="coachForm">
+                    <input type="hidden" id="coachId">
+                    <div class="form-group">
+                        <label>姓名 <span class="required">*</span></label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>性别</label>
+                        <select id="gender">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>电话</label>
+                        <input type="text" id="phone">
+                    </div>
+                    <div class="form-group">
+                        <label>身份证号</label>
+                        <input type="text" id="idCard">
+                    </div>
+                    <div class="form-group">
+                        <label>教练证号</label>
+                        <input type="text" id="licenseNumber">
+                    </div>
+                    <div class="form-group">
+                        <label>教授车型 <span class="required">*</span></label>
+                        <select id="teachType" required>
+                            <option value="C1">C1(手动挡)</option>
+                            <option value="C2">C2(自动挡)</option>
+                            <option value="C3">C3</option>
+                            <option value="C4">C4</option>
+                            <option value="D">D(三轮摩托车)</option>
+                            <option value="E">E(二轮摩托车)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select id="status">
+                            <option value="1">在职</option>
+                            <option value="0">离职</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary closeBtn">取消</button>
+                <button type="button" id="saveBtn" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/common.js"></script>
+    <script>
+        $(document).ready(function() {
+            loadCoaches();
+            
+            $('#addBtn').click(function() {
+                $('#modalTitle').text('添加教练');
+                $('#coachForm')[0].reset();
+                $('#coachId').val('');
+                $('#modal').show();
+            });
+            
+            $('.close, .closeBtn').click(function() {
+                $('#modal').hide();
+            });
+            
+            $('#saveBtn').click(function() {
+                saveCoach();
+            });
+            
+            $(window).click(function(e) {
+                if (e.target == document.getElementById('modal')) {
+                    $('#modal').hide();
+                }
+            });
+        });
+        
+        function loadCoaches() {
+            $.get('/api/coach/list', function(res) {
+                if (res.code === 200) {
+                    var html = '';
+                    res.data.forEach(function(coach) {
+                        html += '<tr>';
+                        html += '<td>' + coach.id + '</td>';
+                        html += '<td>' + coach.name + '</td>';
+                        html += '<td>' + coach.gender + '</td>';
+                        html += '<td>' + (coach.phone || '-') + '</td>';
+                        html += '<td>' + (coach.licenseNumber || '-') + '</td>';
+                        html += '<td>' + coach.teachType + '</td>';
+                        html += '<td><span class="status-badge ' + (coach.status === 1 ? 'status-active' : 'status-inactive') + '">' + 
+                                (coach.status === 1 ? '在职' : '离职') + '</span></td>';
+                        html += '<td>';
+                        html += '<button class="btn btn-sm btn-edit" onclick="editCoach(' + coach.id + ')">编辑</button>';
+                        html += '<button class="btn btn-sm btn-danger" onclick="deleteCoach(' + coach.id + ')">删除</button>';
+                        html += '</td>';
+                        html += '</tr>';
+                    });
+                    $('#coachTableBody').html(html);
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function editCoach(id) {
+            $.get('/api/coach/' + id, function(res) {
+                if (res.code === 200) {
+                    var coach = res.data;
+                    $('#modalTitle').text('编辑教练');
+                    $('#coachId').val(coach.id);
+                    $('#name').val(coach.name);
+                    $('#gender').val(coach.gender);
+                    $('#phone').val(coach.phone || '');
+                    $('#idCard').val(coach.idCard || '');
+                    $('#licenseNumber').val(coach.licenseNumber || '');
+                    $('#teachType').val(coach.teachType);
+                    $('#status').val(coach.status);
+                    $('#modal').show();
+                } else {
+                    showMessage('error', res.message);
+                }
+            });
+        }
+        
+        function saveCoach() {
+            var id = $('#coachId').val();
+            var data = {
+                name: $('#name').val(),
+                gender: $('#gender').val(),
+                phone: $('#phone').val(),
+                idCard: $('#idCard').val(),
+                licenseNumber: $('#licenseNumber').val(),
+                teachType: $('#teachType').val(),
+                status: parseInt($('#status').val())
+            };
+            
+            if (!data.name || !data.teachType) {
+                showMessage('error', '请填写必填字段');
+                return;
+            }
+            
+            if (id) {
+                data.id = parseInt(id);
+                $.ajax({
+                    url: '/api/coach/update',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadCoaches();
+                            showMessage('success', '更新成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            } else {
+                $.ajax({
+                    url: '/api/coach/add',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function(res) {
+                        if (res.code === 200) {
+                            $('#modal').hide();
+                            loadCoaches();
+                            showMessage('success', '添加成功');
+                        } else {
+                            showMessage('error', res.message);
+                        }
+                    }
+                });
+            }
+        }
+        
+        function deleteCoach(id) {
+            if (confirm('确定要删除该教练吗？')) {
+                $.post('/api/coach/delete/' + id, function(res) {
+                    if (res.code === 200) {
+                        loadCoaches();
+                        showMessage('success', '删除成功');
+                    } else {
+                        showMessage('error', res.message);
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
